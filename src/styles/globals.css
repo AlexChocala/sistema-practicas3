@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* =========================================
+   Variables para Tailwind (generan utilidades)
+========================================= */
+@theme {
+  /* === BACKGROUNDS (Modo claro/oscuro) === */
+  --color-bg-light: #f8fafc;
+  /* fondo claro suave (mejor contraste que el original para UI) */
+  --color-bg-dark: #101010;
+  /* fondo oscuro */
+  --color-bg-card-light: #ffffff;
+  /* tarjetas en modo claro */
+  --color-bg-card-dark: #1f1f1f;
+  /* tarjetas en modo oscuro */
+
+  /* === NEUTROS === */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-gray-subtle: #e2e8f0;
+  /* bordes/separadores claros */
+
+  /* === COLORES PRINCIPALES === */
+  --color-primary: #1E293B;
+  /* Slate 800 - Profesional y elegante */
+  --color-primary-hover: #0F172A;
+  --color-secondary: #475569;
+  --color-secondary-hover: #334155;
+
+  /* === COLORES DE ACCIÓN === */
+  --color-accent: #FF6D00;
+  /* Naranja Restaurante */
+  --color-accent-hover: #E65A00;
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+
+  /* === TEXTOS === */
+  --color-text-light: #0F172A;
+  /* texto sobre fondo claro */
+  --color-text-dark: #F8FAFC;
+  /* texto sobre fondo oscuro */
+  --color-text-muted-light: #64748B;
+  /* texto secundario claro */
+  --color-text-muted-dark: #94A3B8;
+  /* texto secundario oscuro */
+  --color-text-inverted: #ffffff;
+  /* texto sobre colores primarios */
+
+  /* === BOTONES === */
+  --color-btn-ghost: transparent;
+}
+
+/* =========================================
+   Variables para VSCode / guía visual
+   (Solo para visualizar la paleta en el editor)
+========================================= */
+:root {
+  --color-bg-light: #f8fafc;
+  --color-bg-dark: #101010;
+  --color-bg-card-light: #ffffff;
+  --color-bg-card-dark: #1f1f1f;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-gray-subtle: #e2e8f0;
+
+  --color-primary: #1E293B;
+  --color-primary-hover: #0F172A;
+  --color-secondary: #475569;
+  --color-secondary-hover: #334155;
+
+  --color-accent: #FF6D00;
+  --color-accent-hover: #E65A00;
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+
+  --color-text-light: #0F172A;
+  --color-text-dark: #F8FAFC;
+  --color-text-muted-light: #64748B;
+  --color-text-muted-dark: #94A3B8;
+  --color-text-inverted: #ffffff;
+
+  --color-btn-ghost: transparent;
+}
+
+/* Reset básico y scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
