@@ -1,24 +1,246 @@
-// Este es tu archivo de esquema de Prisma
-// Más info en la documentación: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
-model Usuario {
-  id        String   @id @default(cuid())
-  nombre    String?
-  email     String   @unique
-  contrasena String
-  rol       Rol      @default(EMPLEADO)
-  creadoEn  DateTime @default(now())
+model categoria {
+  activa      Boolean    @default(true)
+  descripcion String?
+  idCategoria Int        @id @default(autoincrement())
+  nombre      String     @unique
+  orden       Int
+  producto    producto[]
 }
 
-enum Rol {
-  ADMIN
-  EMPLEADO
+model cliente {
+  apellido  String?
+  email     String?
+  idCliente Int      @id @default(autoincrement())
+  nombre    String
+  telefono  String
+  pedido    pedido[]
+}
+
+model descuento {
+  activo      Boolean  @default(true)
+  descripcion String
+  idDescuento Int      @id @default(autoincrement())
+  porcentaje  Float
+  pedido      pedido[]
+}
+
+model detallePedido {
+  cantidad                Int
+  idDetalle               Int                  @id @default(autoincrement())
+  idPedido                Int
+  idProducto              Int
+  idVariacion             Int?
+  precioBaseAplicado      Float
+  precioUnitario          Float
+  precioVariacionAplicado Float
+  subtotal                Float
+  pedido                  pedido               @relation(fields: [idPedido], references: [idPedido], onDelete: NoAction, onUpdate: NoAction)
+  producto                producto             @relation(fields: [idProducto], references: [idProducto], onDelete: NoAction, onUpdate: NoAction)
+  variacion               variacion?           @relation(fields: [idVariacion], references: [idVariacion], onDelete: NoAction, onUpdate: NoAction)
+  detallePedidoExtra      detallePedidoExtra[]
+
+  @@index([idPedido], map: "detallePedido_idPedido_idx_22f28448")
+  @@index([idProducto], map: "detallePedido_idProducto_idx_e5ba4014")
+  @@index([idVariacion], map: "detallePedido_idVariacion_idx_424e0ac9")
+}
+
+model detallePedidoExtra {
+  idDetalle           Int
+  idExtra             Int
+  precioExtraAplicado Float
+  detallePedido       detallePedido @relation(fields: [idDetalle], references: [idDetalle], onDelete: NoAction, onUpdate: NoAction)
+  extra               extra         @relation(fields: [idExtra], references: [idExtra], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([idDetalle, idExtra])
+  @@index([idDetalle], map: "detallePedidoExtra_idDetalle_idx_a159666d")
+  @@index([idExtra], map: "detallePedidoExtra_idExtra_idx_f81988f0")
+}
+
+model extra {
+  activo             Boolean              @default(true)
+  idExtra            Int                  @id @default(autoincrement())
+  nombre             String
+  precioAdicional    Float
+  detallePedidoExtra detallePedidoExtra[]
+  productoExtra      productoExtra[]
+}
+
+model historialPrecioProducto {
+  fechaCambio    DateTime @default(now()) @db.Timestamptz(6)
+  idHistorial    Int      @id @default(autoincrement())
+  idProducto     Int
+  precioAnterior Float?
+  precioNuevo    Float
+  producto       producto @relation(fields: [idProducto], references: [idProducto], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([idProducto], map: "historialPrecioProducto_idProducto_idx_e5ba4014")
+}
+
+model localidad {
+  idLocalidad       Int                 @id @default(autoincrement())
+  idProvincia       Int
+  nombre            String
+  provincia         provincia           @relation(fields: [idProvincia], references: [idProvincia], onDelete: NoAction, onUpdate: NoAction)
+  pedido            pedido[]
+  sucursal          sucursal[]
+  sucursalLocalidad sucursalLocalidad[]
+
+  @@unique([nombre, idProvincia])
+  @@index([idProvincia], map: "localidad_idProvincia_idx_b1be3cdc")
+}
+
+model pedido {
+  direccion     String?
+  estadoPago    String
+  estadoPedido  String
+  fecha         DateTime        @default(now()) @db.Timestamptz(6)
+  idCliente     Int
+  idDescuento   Int?
+  idLocalidad   Int?
+  idPedido      Int             @id @default(autoincrement())
+  idSucursal    Int
+  idTipoEntrega Int
+  idUsuario     Int?
+  metodoPago    String
+  origenPedido  String
+  subtotal      Float
+  total         Float
+  detallePedido detallePedido[]
+  cliente       cliente         @relation(fields: [idCliente], references: [idCliente], onDelete: NoAction, onUpdate: NoAction)
+  descuento     descuento?      @relation(fields: [idDescuento], references: [idDescuento], onDelete: NoAction, onUpdate: NoAction)
+  localidad     localidad?      @relation(fields: [idLocalidad], references: [idLocalidad], onDelete: NoAction, onUpdate: NoAction)
+  sucursal      sucursal        @relation(fields: [idSucursal], references: [idSucursal], onDelete: NoAction, onUpdate: NoAction)
+  tipoEntrega   tipoEntrega     @relation(fields: [idTipoEntrega], references: [idTipoEntrega], onDelete: NoAction, onUpdate: NoAction)
+  usuario       usuario?        @relation(fields: [idUsuario], references: [idUsuario], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([idCliente], map: "pedido_idCliente_idx_f51e9825")
+  @@index([idDescuento], map: "pedido_idDescuento_idx_818ca486")
+  @@index([idLocalidad], map: "pedido_idLocalidad_idx_fd06fb06")
+  @@index([idSucursal], map: "pedido_idSucursal_idx_009041e9")
+  @@index([idTipoEntrega], map: "pedido_idTipoEntrega_idx_3e937472")
+  @@index([idUsuario], map: "pedido_idUsuario_idx_2255b915")
+}
+
+model producto {
+  activo                  Boolean                   @default(true)
+  descripcion             String?
+  idCategoria             Int
+  idProducto              Int                       @id @default(autoincrement())
+  nombre                  String
+  precio                  Float
+  detallePedido           detallePedido[]
+  historialPrecioProducto historialPrecioProducto[]
+  categoria               categoria                 @relation(fields: [idCategoria], references: [idCategoria], onDelete: NoAction, onUpdate: NoAction)
+  productoExtra           productoExtra[]
+  sucursalProducto        sucursalProducto[]
+  variacion               variacion[]
+
+  @@index([idCategoria], map: "producto_idCategoria_idx_430ced79")
+}
+
+model productoExtra {
+  idExtra    Int
+  idProducto Int
+  extra      extra    @relation(fields: [idExtra], references: [idExtra], onDelete: NoAction, onUpdate: NoAction)
+  producto   producto @relation(fields: [idProducto], references: [idProducto], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([idProducto, idExtra])
+  @@index([idExtra], map: "productoExtra_idExtra_idx_f81988f0")
+  @@index([idProducto], map: "productoExtra_idProducto_idx_e5ba4014")
+}
+
+model provincia {
+  idProvincia Int         @id @default(autoincrement())
+  nombre      String      @unique
+  localidad   localidad[]
+}
+
+model rol {
+  idRol   Int       @id @default(autoincrement())
+  nombre  String    @unique
+  usuario usuario[]
+}
+
+model sucursal {
+  activa            Boolean             @default(true)
+  direccion         String
+  horario           String?
+  idLocalidad       Int
+  idSucursal        Int                 @id @default(autoincrement())
+  nombre            String
+  telefono          String?
+  pedido            pedido[]
+  localidad         localidad           @relation(fields: [idLocalidad], references: [idLocalidad], onDelete: NoAction, onUpdate: NoAction)
+  sucursalLocalidad sucursalLocalidad[]
+  sucursalProducto  sucursalProducto[]
+  usuario           usuario[]
+
+  @@index([idLocalidad], map: "sucursal_idLocalidad_idx_fd06fb06")
+}
+
+model sucursalLocalidad {
+  idLocalidad Int
+  idSucursal  Int
+  localidad   localidad @relation(fields: [idLocalidad], references: [idLocalidad], onDelete: NoAction, onUpdate: NoAction)
+  sucursal    sucursal  @relation(fields: [idSucursal], references: [idSucursal], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([idSucursal, idLocalidad])
+  @@index([idLocalidad], map: "sucursalLocalidad_idLocalidad_idx_fd06fb06")
+  @@index([idSucursal], map: "sucursalLocalidad_idSucursal_idx_009041e9")
+}
+
+model sucursalProducto {
+  disponible Boolean  @default(true)
+  idProducto Int
+  idSucursal Int
+  producto   producto @relation(fields: [idProducto], references: [idProducto], onDelete: NoAction, onUpdate: NoAction)
+  sucursal   sucursal @relation(fields: [idSucursal], references: [idSucursal], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([idSucursal, idProducto])
+  @@index([idProducto], map: "sucursalProducto_idProducto_idx_e5ba4014")
+  @@index([idSucursal], map: "sucursalProducto_idSucursal_idx_009041e9")
+}
+
+model tipoEntrega {
+  idTipoEntrega Int      @id @default(autoincrement())
+  nombre        String   @unique
+  pedido        pedido[]
+}
+
+model usuario {
+  activo       Boolean   @default(true)
+  apellido     String
+  email        String    @unique
+  idRol        Int
+  idSucursal   Int?
+  idUsuario    Int       @id @default(autoincrement())
+  nombre       String
+  passwordHash String
+  username     String    @unique
+  pedido       pedido[]
+  rol          rol       @relation(fields: [idRol], references: [idRol], onDelete: NoAction, onUpdate: NoAction)
+  sucursal     sucursal? @relation(fields: [idSucursal], references: [idSucursal], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([idRol], map: "usuario_idRol_idx_b33c6855")
+  @@index([idSucursal], map: "usuario_idSucursal_idx_009041e9")
+}
+
+model variacion {
+  disponible      Boolean         @default(true)
+  idProducto      Int
+  idVariacion     Int             @id @default(autoincrement())
+  nombre          String
+  precioAdicional Float
+  detallePedido   detallePedido[]
+  producto        producto        @relation(fields: [idProducto], references: [idProducto], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([idProducto], map: "variacion_idProducto_idx_e5ba4014")
 }

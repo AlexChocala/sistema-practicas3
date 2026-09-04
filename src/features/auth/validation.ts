@@ -1,111 +1,74 @@
-import { UserRole } from "@/types";
+type ValidationResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: string };
 
-type ValidationResult<T> = {
-  success: boolean;
-  data?: T;
-  error?: string;
-};
-
-export type LoginInput = {
-  email: string;
-  password: string;
-};
-
+export type LoginInput = { email: string; password: string };
 export type RegisterInput = {
   nombre: string;
+  apellido: string;
+  username: string;
   email: string;
   password: string;
-  rol: UserRole;
 };
-
-export type ForgotPasswordInput = {
-  email: string;
-};
-
-export type ResetPasswordInput = {
-  token: string;
-  newPassword: string;
-};
+export type ForgotPasswordInput = { email: string };
+export type ResetPasswordInput = { token: string; newPassword: string };
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function bodyOf(input: unknown): Record<string, unknown> {
+  return typeof input === "object" && input !== null && !Array.isArray(input)
+    ? input as Record<string, unknown> : {};
+}
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function validPassword(password: string): boolean {
+  return password.length >= 6 && Buffer.byteLength(password, "utf8") <= 72;
+}
+
 export function validateLoginInput(input: unknown): ValidationResult<LoginInput> {
-  const body = input as Partial<LoginInput>;
-  if (!body?.email || !body?.password) {
-    return { success: false, error: "Email y contrasena son obligatorios." };
-  }
-
-  if (!emailRegex.test(body.email)) {
-    return { success: false, error: "Email invalido." };
-  }
-
-  return {
-    success: true,
-    data: {
-      email: body.email.trim().toLowerCase(),
-      password: body.password,
-    },
-  };
+  const body = bodyOf(input);
+  const email = text(body.email).toLowerCase();
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!email || !password) return { success: false, error: "Email y contraseña son obligatorios." };
+  if (!emailRegex.test(email)) return { success: false, error: "Email inválido." };
+  return { success: true, data: { email, password } };
 }
 
 export function validateRegisterInput(input: unknown): ValidationResult<RegisterInput> {
-  const body = input as Partial<RegisterInput>;
-  if (!body?.nombre || !body?.email || !body?.password) {
-    return { success: false, error: "Nombre, email y contrasena son obligatorios." };
+  const body = bodyOf(input);
+  const nombre = text(body.nombre);
+  const apellido = text(body.apellido);
+  const username = text(body.username).toLowerCase();
+  const login = validateLoginInput(body);
+  if (!nombre || !apellido || !username) {
+    return { success: false, error: "Nombre, apellido y nombre de usuario son obligatorios." };
   }
-
-  if (!emailRegex.test(body.email)) {
-    return { success: false, error: "Email invalido." };
+  if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
+    return { success: false, error: "El usuario debe tener entre 3 y 40 letras, números, puntos, guiones o guiones bajos." };
   }
-
-  if (body.password.length < 6) {
-    return { success: false, error: "La contrasena debe tener al menos 6 caracteres." };
+  if (!login.success) return login;
+  if (!validPassword(login.data.password)) {
+    return { success: false, error: "La contraseña debe tener al menos 6 caracteres y ocupar como máximo 72 bytes." };
   }
-
-  const rol = body.rol === "ADMIN" ? "ADMIN" : "EMPLEADO";
-
-  return {
-    success: true,
-    data: {
-      nombre: body.nombre.trim(),
-      email: body.email.trim().toLowerCase(),
-      password: body.password,
-      rol,
-    },
-  };
+  return { success: true, data: { nombre, apellido, username, ...login.data } };
 }
 
 export function validateForgotPasswordInput(input: unknown): ValidationResult<ForgotPasswordInput> {
-  const body = input as Partial<ForgotPasswordInput>;
-  if (!body?.email) {
-    return { success: false, error: "Email obligatorio." };
-  }
-
-  if (!emailRegex.test(body.email)) {
-    return { success: false, error: "Email invalido." };
-  }
-
-  return {
-    success: true,
-    data: { email: body.email.trim().toLowerCase() },
-  };
+  const email = text(bodyOf(input).email).toLowerCase();
+  if (!emailRegex.test(email)) return { success: false, error: "Ingresá un email válido." };
+  return { success: true, data: { email } };
 }
 
 export function validateResetPasswordInput(input: unknown): ValidationResult<ResetPasswordInput> {
-  const body = input as Partial<ResetPasswordInput>;
-  if (!body?.token || !body?.newPassword) {
-    return { success: false, error: "Token y nueva contrasena son obligatorios." };
+  const body = bodyOf(input);
+  const token = text(body.token);
+  const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
+  if (!token) return { success: false, error: "Falta el enlace de recuperación." };
+  if (!validPassword(newPassword)) {
+    return { success: false, error: "La contraseña debe tener al menos 6 caracteres y ocupar como máximo 72 bytes." };
   }
-
-  if (body.newPassword.length < 6) {
-    return { success: false, error: "La nueva contrasena debe tener al menos 6 caracteres." };
-  }
-
-  return {
-    success: true,
-    data: {
-      token: body.token,
-      newPassword: body.newPassword,
-    },
-  };
+  return { success: true, data: { token, newPassword } };
 }

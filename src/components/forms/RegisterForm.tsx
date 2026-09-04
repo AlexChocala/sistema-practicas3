@@ -8,9 +8,11 @@ import Button from "@/components/ui/Button";
 export default function RegisterForm() {
   const router = useRouter();
   const [nombre, setNombre] = useState("");
+  const [apellido, setApellido] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rol, setRol] = useState<"ADMIN" | "EMPLEADO">("EMPLEADO");
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -24,7 +26,7 @@ export default function RegisterForm() {
     const response = await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nombre, email, password, rol }),
+      body: JSON.stringify({ nombre, apellido, username, email, password }),
     });
     const data = await response.json();
     setLoading(false);
@@ -52,15 +54,24 @@ export default function RegisterForm() {
         {success && <div className="bg-emerald-50 text-success p-3 rounded-xl text-sm border border-emerald-100">{success}</div>}
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-primary ml-1">Nombre Completo</label>
+          <label className="text-sm font-medium text-primary ml-1">Nombre</label>
           <input
             type="text"
-            placeholder="Ej. Juan Pérez"
+            placeholder="Ej. Juan"
             className="w-full p-3 border border-gray-subtle rounded-xl focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all bg-bg-light/50 text-text-light placeholder:text-gray-400"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             required
           />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="apellido" className="text-sm font-medium text-primary ml-1">Apellido</label>
+          <input id="apellido" type="text" value={apellido} onChange={(e) => setApellido(e.target.value)} required placeholder="Ej. Pérez" className="w-full p-3 border border-gray-subtle rounded-xl focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all bg-bg-light/50 text-text-light placeholder:text-gray-400" />
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="username" className="text-sm font-medium text-primary ml-1">Nombre de usuario</label>
+          <input id="username" type="text" value={username} onChange={(e) => setUsername(e.target.value)} required minLength={3} maxLength={40} placeholder="Ej. juan.perez" className="w-full p-3 border border-gray-subtle rounded-xl focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all bg-bg-light/50 text-text-light placeholder:text-gray-400" />
         </div>
 
         <div className="space-y-1.5">
@@ -88,17 +99,7 @@ export default function RegisterForm() {
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium text-primary ml-1">Rol</label>
-          <select
-            className="w-full p-3 border border-gray-subtle rounded-xl focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all bg-bg-light/50 text-text-light"
-            value={rol}
-            onChange={(e) => setRol(e.target.value as "ADMIN" | "EMPLEADO")}
-          >
-            <option value="EMPLEADO">EMPLEADO</option>
-            <option value="ADMIN">ADMIN</option>
-          </select>
-        </div>
+        <p className="text-sm text-text-muted-light">La cuenta se crea con permisos de empleado.</p>
 
         <Button
           type="submit"

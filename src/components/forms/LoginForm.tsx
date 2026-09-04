@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 
 export default function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -25,7 +27,7 @@ export default function LoginForm() {
     setLoading(false);
 
     if (result?.error) setError("Usuario o contraseña incorrectos");
-    else if (result?.ok) window.location.href = "/dashboard";
+    else if (result?.ok) router.replace("/dashboard");
   };
 
   return (
